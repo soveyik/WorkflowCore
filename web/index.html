@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>WorkflowCore — SagaFlow Orchestration Dashboard</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <!-- Header Navigation -->
+    <header class="top-nav">
+        <div class="nav-left">
+            <div class="brand-logo">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon></svg>
+            </div>
+            <div class="brand-info">
+                <span class="app-title">WorkflowCore</span>
+                <span class="divider">/</span>
+                <span class="app-sub">SagaFlow Inspector</span>
+                <span class="version-tag">v1.0.0</span>
+            </div>
+        </div>
+
+        <div class="nav-right">
+            <div class="env-badge">
+                <span class="dot active"></span>
+                <span>Engine: <strong>Port 8080</strong></span>
+            </div>
+        </div>
+    </header>
+
+    <!-- Sub-header Control Bar -->
+    <div class="action-bar">
+        <div class="action-group">
+            <button id="btn-success" class="btn btn-primary">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"></polyline></svg>
+                Run Success Pipeline
+            </button>
+            <button id="btn-failure" class="btn btn-outline-danger">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="8" x2="12" y2="12"></line><line x1="12" y1="16" x2="12.01" y2="16"></line></svg>
+                Trigger Failure & Saga Rollback
+            </button>
+        </div>
+
+        <div class="controls-right">
+            <div class="speed-selector">
+                <span class="control-label">Interval Speed:</span>
+                <select id="simulation-speed" class="form-select">
+                    <option value="1000">1.0s / step</option>
+                    <option value="500">0.5s (Fast)</option>
+                    <option value="1800">1.8s (Detailed)</option>
+                </select>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main Content Layout -->
+    <main class="main-layout">
+
+        <!-- Workflow DAG Canvas -->
+        <section class="section-canvas">
+            <div class="panel-header">
+                <div class="panel-title">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"></rect><rect x="14" y="3" width="7" height="7"></rect><rect x="14" y="14" width="7" height="7"></rect><rect x="3" y="14" width="7" height="7"></rect></svg>
+                    Pipeline DAG Execution Visualizer
+                </div>
+                <div id="workflow-state-badge" class="state-pill state-created">State: CREATED</div>
+            </div>
+
+            <div class="dag-container">
+                <div class="dag-flow">
+
+                    <!-- Step 01: Payment -->
+                    <div id="node-PaymentStep" class="step-card pending">
+                        <div class="step-header">
+                            <span class="step-num">01</span>
+                            <span class="step-status-pill">Pending</span>
+                        </div>
+                        <div class="step-name">PaymentStep</div>
+                        <div class="step-meta">Charge $150.00 customer balance</div>
+                    </div>
+
+                    <div class="flow-arrow">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg>
+                    </div>
+
+                    <!-- Step 02: Inventory -->
+                    <div id="node-InventoryStep" class="step-card pending">
+                        <div class="step-header">
+                            <span class="step-num">02</span>
+                            <span class="step-status-pill">Pending</span>
+                        </div>
+                        <div class="step-name">InventoryStep</div>
+                        <div class="step-meta">Reserve 1x LAPTOP-PRO-15</div>
+                    </div>
+
+                    <div class="flow-arrow">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg>
+                    </div>
+
+                    <!-- Step 03: Parallel Group -->
+                    <div id="node-Parallel-Billing-Notification" class="step-card parallel-card pending">
+                        <div class="parallel-header">
+                            <div class="parallel-title">
+                                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="16 3 21 3 21 8"></polyline><line x1="4" y1="20" x2="21" y2="3"></line><polyline points="21 16 21 21 16 21"></polyline><line x1="15" y1="15" x2="21" y2="21"></line></svg>
+                                Concurrent Parallel Group
+                            </div>
+                            <span class="step-status-pill">Pending</span>
+                        </div>
+
+                        <div class="parallel-sub-steps">
+                            <div id="node-InvoiceStep" class="sub-step-card pending">
+                                <span class="sub-step-title">InvoiceStep</span>
+                                <span class="sub-step-desc">Generate Accounting Invoice</span>
+                            </div>
+                            <div id="node-NotificationStep" class="sub-step-card pending">
+                                <span class="sub-step-title">NotificationStep</span>
+                                <span class="sub-step-desc">Dispatch Order SMS/Email</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="flow-arrow">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg>
+                    </div>
+
+                    <!-- Step 04: Shipping -->
+                    <div id="node-ShippingStep" class="step-card pending">
+                        <div class="step-header">
+                            <span class="step-num">04</span>
+                            <span class="step-status-pill">Pending</span>
+                        </div>
+                        <div class="step-name">ShippingStep</div>
+                        <div class="step-meta">Third-Party Courier Dispatch</div>
+                    </div>
+
+                </div>
+            </div>
+        </section>
+
+        <!-- Bottom Grid: Saga Stack, Execution Context, Log Console -->
+        <section class="bottom-grid">
+
+            <!-- Saga Compensation Call Stack -->
+            <div class="panel stack-panel">
+                <div class="panel-header">
+                    <div class="panel-title">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="12 8 12 12 14 14"></polyline><path d="M3.05 11a9 9 0 1 1 .5 4m-.5 5v-5h5"></path></svg>
+                        Saga LIFO Compensation Stack
+                    </div>
+                    <span id="stack-count" class="badge-count">0 items</span>
+                </div>
+                <div id="saga-stack" class="stack-list">
+                    <div class="stack-empty">Stack is empty. Completed steps will be pushed here.</div>
+                </div>
+            </div>
+
+            <!-- Execution Context Key-Value Store -->
+            <div class="panel context-panel">
+                <div class="panel-header">
+                    <div class="panel-title">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><database x="3" y="3" width="18" height="18" rx="2"></database><path d="M21 12H3"></path></svg>
+                        ExecutionContext Inspector
+                    </div>
+                    <span class="badge-type">ConcurrentHashMap</span>
+                </div>
+                <div class="table-wrapper">
+                    <table class="context-table">
+                        <thead>
+                            <tr>
+                                <th>Context Key</th>
+                                <th>Type</th>
+                                <th>Value</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td class="key-name">customerBalance</td>
+                                <td class="key-type">Double</td>
+                                <td id="ctx-balance" class="key-val">$500.00</td>
+                            </tr>
+                            <tr>
+                                <td class="key-name">stock_LAPTOP-PRO-15</td>
+                                <td class="key-type">Integer</td>
+                                <td id="ctx-stock" class="key-val">10 units</td>
+                            </tr>
+                            <tr>
+                                <td class="key-name">invoiceStatus</td>
+                                <td class="key-type">String</td>
+                                <td id="ctx-invoice" class="key-val muted">N/A</td>
+                            </tr>
+                            <tr>
+                                <td class="key-name">notificationStatus</td>
+                                <td class="key-type">String</td>
+                                <td id="ctx-notif" class="key-val muted">N/A</td>
+                            </tr>
+                            <tr>
+                                <td class="key-name">trackingId</td>
+                                <td class="key-type">String</td>
+                                <td id="ctx-tracking" class="key-val muted">N/A</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Terminal Log Console -->
+            <div class="panel console-panel">
+                <div class="panel-header">
+                    <div class="panel-title">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="4 17 10 11 4 5"></polyline><line x1="12" y1="19" x2="20" y2="19"></line></svg>
+                        Execution Log Output
+                    </div>
+                    <button id="btn-clear-logs" class="btn-text">Clear</button>
+                </div>
+                <div id="log-console" class="terminal-body">
+                    <div class="log-row sys">[INIT] WorkflowCore Saga Engine initialized. Ready to execute pipeline.</div>
+                </div>
+            </div>
+
+        </section>
+
+    </main>
+
+    <script src="app.js"></script>
+</body>
+</html>
